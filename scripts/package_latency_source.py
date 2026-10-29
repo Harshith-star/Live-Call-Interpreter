@@ -12,10 +12,10 @@ with tarfile.open(out/'source.tar.gz','w:gz') as archive:
             for name in files:
                 path=Path(directory)/name
                 if path.suffix in ('.pem','.key','.crt','.pyc') or name in ('livekit.yaml','auth-secret'):continue
-                if path.suffix not in ('.py','.mjs','.js','.css','.html','.json','.md','.yml','.yaml','.sh','.txt') and not name.startswith(('Dockerfile','Caddyfile')):continue
+                if path.suffix not in ('.py','.mjs','.js','.css','.html','.json','.md','.yml','.yaml','.sh','.txt','.ps1','.bat') and not name.startswith(('Dockerfile','Caddyfile')):continue
                 archive.add(path,arcname=path.relative_to(root))
     for path in root.iterdir():
-        if path.is_file() and (path.name in ('.gitignore','.dockerignore','.env.example','pytest.ini') or path.suffix in ('.md','.yml','.txt')):
+        if path.is_file() and (path.name in ('.gitignore','.dockerignore','.env.example','pytest.ini') or path.suffix in ('.md','.yml','.txt','.ps1','.bat','.Dockerfile')):
             archive.add(path,arcname=path.name)
 with tarfile.open(out/'fixtures.tar.gz','w:gz') as archive:
     archive.add(root/'benchmark-fixtures',arcname='benchmark-fixtures')
