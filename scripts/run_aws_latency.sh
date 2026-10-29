@@ -17,5 +17,7 @@ docker run --rm --network none --cpus=2 --memory=6g \
   -e ARGOS_DEVICE_TYPE=cpu \
   -e VOSK_MODEL_EN="${VOSK_MODEL_EN:-vosk-model-small-en-us-0.15}" \
   -e VOSK_MODEL_HI="${VOSK_MODEL_HI:-vosk-model-small-hi-0.22}" \
+  -e RESCORE_EN="${RESCORE_EN:-}" -e RESCORE_HI="${RESCORE_HI:-}" \
+  -e RESCORE_THREADS="${RESCORE_THREADS:-1}" -e RESCORE_MODEL_ROOT=/models/rescore \
   ps1-latency-cpu --mode incremental --streams "$streams" \
   --per-language "$clips_per_language" --out "/results/$output_name"

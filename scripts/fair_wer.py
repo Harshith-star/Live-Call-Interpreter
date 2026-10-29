@@ -67,6 +67,8 @@ def main():
         rows = json.loads(Path(path).read_text(encoding='utf-8'))['rows']
         for language in ('en', 'hi', 'all'):
             sel = [r for r in rows if language in ('all', r['language'])]
+            if not sel:
+                continue
             print(f"{Path(path).stem:28s} {language:4s} {len(sel):5d} {score(sel, raw):7.1f}% {score(sel, fair_words):8.1f}%")
         if args.examples:
             def gain(r):

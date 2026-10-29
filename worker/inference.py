@@ -174,7 +174,7 @@ class FairInference:
                     queue_ms = (time.perf_counter()-job['queued_at_monotonic'])*1000
                     if 'source_text' in job:
                         details = await asyncio.to_thread(self.models.process_text,
-                            job['source_text'],job['source_lang'],job['target_lang'])
+                            job['source_text'],job['source_lang'],job['target_lang'],job.get('pcm',b''))
                         details['asr_ms']=job.get('asr_ms',0)
                     else:
                         details = await asyncio.to_thread(
