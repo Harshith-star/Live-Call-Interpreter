@@ -15,5 +15,7 @@ docker run --rm --network none --cpus=2 --memory=6g \
   -e STREAMING_MODEL_ROOT=/models/streaming \
   -e ARGOS_PACKAGES_DIR=/models/argos/packages \
   -e ARGOS_DEVICE_TYPE=cpu \
+  -e VOSK_MODEL_EN="${VOSK_MODEL_EN:-vosk-model-small-en-us-0.15}" \
+  -e VOSK_MODEL_HI="${VOSK_MODEL_HI:-vosk-model-small-hi-0.22}" \
   ps1-latency-cpu --mode incremental --streams "$streams" \
   --per-language "$clips_per_language" --out "/results/$output_name"

@@ -17,7 +17,8 @@ class IncrementalModels:
         SetLogLevel(-1)
         self.ready=False;self.error=None;self.engine='argos';self.translators={}
         root=Path(os.environ.get('STREAMING_MODEL_ROOT','/models/streaming'))
-        names={'en':'vosk-model-small-en-us-0.15','hi':'vosk-model-small-hi-0.22'}
+        names={'en':os.environ.get('VOSK_MODEL_EN','vosk-model-small-en-us-0.15'),
+               'hi':os.environ.get('VOSK_MODEL_HI','vosk-model-small-hi-0.22')}
         self.speech={lang:Model(str(root/name)) for lang,name in names.items()}
         logging.getLogger('argostranslate.utils').setLevel(logging.WARNING)
         languages={lang.code:lang for lang in get_installed_languages()}
