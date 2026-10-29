@@ -1,4 +1,4 @@
-PS1 TLS DIAGNOSTICS (no credentials)
+﻿PS1 TLS DIAGNOSTICS (no credentials)
 Selected LAN IP: 10.145.186.97
 Internal Caddy: OK=False TLS=False Status= Error=SSLError: [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1018)
 Published 8443 via Linux: OK=False TLS=False Status= Error=SSLError: [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1018)
