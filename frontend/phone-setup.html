@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS1 — Connect Android phone</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:600px;margin:7vh auto;padding:0 24px;background:#f7f7f5;color:#161616}
+h1{font-size:2rem;line-height:1.2}p,li{color:#454545}
+section{background:white;border:1px solid #dededb;border-radius:16px;padding:22px;margin:18px 0}
+a.button{display:block;background:#151515;color:white;text-align:center;text-decoration:none;border-radius:10px;padding:13px 18px;font-weight:600}
+a.secondary{background:#eaeae7;color:#121212}small{color:#777}code{background:#eaeae7;padding:2px 5px;border-radius:3px;word-break:break-word}
+</style>
+<h1>Join the PS1 call on your phone</h1>
+<p>This page is served from your laptop on the same private Wi-Fi network. No external service or AI API is used.</p>
+<section>
+<strong>1. Trust your own laptop's HTTPS certificate</strong>
+<p>Download the local CA file below. In Android Settings, open <b>Security → Encryption &amp; credentials → Install a certificate → CA certificate</b> (menu names vary), and select the downloaded file.</p>
+<a class="button secondary" href="/ps1-local-ca.crt">Download local certificate</a>
+<p><small>Installing a root CA grants broad trust. Only do this on a laptop and network you control; remove it after testing.</small></p>
+</section>
+<section>
+<strong>2. Open the secure call app</strong>
+<p>After installing the certificate, restart Chrome and tap:</p>
+<a class="button" id="app" href="#">Open PS1 call</a>
+<p><small id="url"></small></p>
+</section>
+<section>
+<strong>3. Join the private room</strong>
+<p>Create a room in laptop Chrome and share its full invite link with this phone, including the <code>#invite=…</code> part. Grant microphone permission on each device.</p>
+</section>
+<script>const url='https://'+location.hostname+':8443';document.getElementById('app').href=url;document.getElementById('url').textContent=url;</script>
+</html>

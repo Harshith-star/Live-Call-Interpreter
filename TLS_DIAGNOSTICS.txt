@@ -1,0 +1,6 @@
+PS1 TLS DIAGNOSTICS (no credentials)
+Selected LAN IP: 10.145.186.97
+Internal Caddy: OK=False TLS=False Status= Error=SSLError: [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1018)
+Published 8443 via Linux: OK=False TLS=False Status= Error=SSLError: [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1018)
+Windows Schannel: OK=False Exit=35 HTTP=000 Error=curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_INTERNAL_ERROR (0x80090304) - The Local Security Authority cannot be contacted
+The Caddy validate command is not evidence of a running server shutdown.

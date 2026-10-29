@@ -1,0 +1,58 @@
+# Production target: single Linux Azure VM. All containers share one host/network.
+services:
+  auth:
+    init: true
+    build: {context: ., dockerfile: auth/Dockerfile}
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PS1_PUBLIC_BASE_URL: https://${PS1_DOMAIN}
+      AUTH_BIND: 127.0.0.1
+    volumes: [auth-data:/data]
+  livekit:
+    image: livekit/livekit-server:latest
+    network_mode: host
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes: ["./deploy/livekit.yaml:/etc/livekit.yaml:ro"]
+  api:
+    init: true
+    build: {context: ., dockerfile: backend/Dockerfile}
+    network_mode: host
+    restart: unless-stopped
+    command: ["uvicorn", "backend.app:app", "--host", "127.0.0.1", "--port", "8000", "--no-proxy-headers", "--limit-concurrency", "100"]
+    env_file: .env
+    environment:
+      PS1_DB: /data/ps1.sqlite
+      PUBLIC_LIVEKIT_URL: wss://${PS1_DOMAIN}/livekit
+      MAX_ACTIVE_ROOMS: '2'
+      PS1_PUBLIC_BASE_URL: https://${PS1_DOMAIN}
+      INTERNAL_AUTH_URL: http://127.0.0.1:3001
+    volumes: ["room-data:/data"]
+    depends_on: [livekit]
+  worker:
+    init: true
+    build: {context: ., dockerfile: worker/Dockerfile}
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      INTERNAL_LIVEKIT_URL: ws://127.0.0.1:7880
+      INTERNAL_API_URL: http://127.0.0.1:8000
+      ASR_MODEL: ${ASR_MODEL:-small}
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-4}
+      ARGOS_PACKAGES_DIR: /models/argos/packages
+    volumes: ["offline-models:/models"]
+    depends_on: [livekit, api]
+  web:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PS1_DOMAIN: ${PS1_DOMAIN}
+    depends_on: [api, livekit]
+volumes:
+  auth-data:
+  room-data:
+  offline-models:

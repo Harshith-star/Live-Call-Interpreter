@@ -1,0 +1,6 @@
+# Heavy optional CPU-only comparison model; not installed by default.
+# Verify python/torch/transformers/IndicTransToolkit versions with the upstream model card.
+torch>=2.2,<3
+transformers>=4.40,<5
+IndicTransToolkit>=1.0,<2
+huggingface-hub>=0.24,<2

@@ -1,0 +1,1 @@
+{"name":"interline-auth","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test test/*.test.mjs"},"dependencies":{"better-auth":"1.7.14","altcha-lib":"2.8.0"}}

@@ -1,0 +1,26 @@
+PS1 LIVE INTERPRETER -- ONE-COMMAND WINDOWS
+
+EXTRACT THE ZIP TO A FOLDER, OPEN IT, THEN DOUBLE-CLICK:
+
+    PS1.bat
+
+OR TYPE IN POWERSHELL:
+
+    .\PS1.bat
+
+The launcher sets up and starts the server, opens the laptop browser,
+and stays open as the control center. Use number keys in its menu:
+2 = 120-phrase bilingual benchmark; 3 = model readiness;
+4 = export diagnostics ZIP; 5 = logs; 7 = stop server.
+
+On Android Chrome visit the phone setup URL shown by the launcher.
+You must manually approve Android's local CA certificate installation once.
+
+Prerequisites: Windows 10/11, Docker Desktop / WSL2 (installer attempted via
+winget if needed), both devices on same private Wi-Fi. Windows may require
+administrator permission, a reboot, or Docker first-run approval.
+First model/browser/fixture downloads need internet.
+
+READ README.md for exact test sequence and honest validation limitations.
+
+Docker Desktop first start: approve its initial license/WSL dialogs and reboot if Windows requests it. The launcher waits for the engine. Rerun PS1.bat after a reboot.

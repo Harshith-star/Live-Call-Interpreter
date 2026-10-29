@@ -1,0 +1,32 @@
+{$PS1_DOMAIN} {
+  encode zstd gzip
+  handle_path /livekit/* {
+    reverse_proxy 127.0.0.1:7880
+  }
+  handle /api/* {
+    request_body {
+      max_size 64KB
+    }
+    reverse_proxy 127.0.0.1:8000 {
+      header_up X-PS1-Client-IP {remote_host}
+    }
+  }
+  handle /api/auth/* {
+    request_body {
+      max_size 16KB
+    }
+    reverse_proxy 127.0.0.1:3001 {
+      header_up X-PS1-Client-IP {remote_host}
+    }
+  }
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    Permissions-Policy "camera=(), microphone=(self)"
+  }
+}

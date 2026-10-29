@@ -1,0 +1,14 @@
+# Latency experiment: continuous STT, one final MT. Keep standard deployment intact.
+# docker compose -f compose.lan.yml -f compose.streaming.yml up -d --no-build worker
+services:
+  worker:
+    image: ps1-vosk-latency
+    environment:
+      ASR_ENGINE: vosk
+      STREAMING_TRANSLATION: '0'
+      STREAMING_MODEL_ROOT: /models/streaming
+    volumes:
+      - ./.deploy/streaming-models:/models/streaming:ro
+      - ./worker:/app/worker:ro
+    cpuset: '0-3'
+    mem_limit: 4g

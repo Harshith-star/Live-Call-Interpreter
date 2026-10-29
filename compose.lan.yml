@@ -1,0 +1,113 @@
+# Windows laptop + Android phone on the same trusted Wi-Fi.
+# Docker Desktop / WSL2 Linux containers; use bridge networking with explicit port maps.
+services:
+  auth:
+    init: true
+    build: {context: ., dockerfile: auth/Dockerfile}
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      PS1_PUBLIC_BASE_URL: https://${PS1_LAN_IP}:8443
+    volumes: [auth-data:/data]
+    networks: [ps1]
+    mem_limit: 256m
+    cpus: 0.5
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        log_level: info
+        rtc:
+          use_external_ip: false
+          node_ip: ${PS1_LAN_IP:?Set PS1_LAN_IP with START_PS1_WINDOWS.ps1}
+          tcp_port: 7881
+          port_range_start: 50000
+          port_range_end: 50020
+        keys:
+          ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
+    ports:
+      - "7881:7881/tcp"
+      - "50000-50020:50000-50020/udp"
+    networks: [ps1]
+  api:
+    init: true
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      PS1_DB: /data/ps1.sqlite
+      MAX_ACTIVE_ROOMS: '2'
+      PUBLIC_LIVEKIT_URL: wss://${PS1_LAN_IP}:8443/livekit
+      PS1_PUBLIC_BASE_URL: https://${PS1_LAN_IP}:8443
+      INTERNAL_LIVEKIT_HTTP: http://livekit:7880
+      INTERNAL_AUTH_URL: http://auth:3001
+    volumes: [room-data:/data]
+    networks: [ps1]
+    depends_on: [livekit, auth]
+  worker:
+    init: true
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      args:
+        PS1_ENABLE_INDICTRANS2: ${PS1_ENABLE_INDICTRANS2:-0}
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      INTERNAL_LIVEKIT_URL: ws://livekit:7880
+      INTERNAL_API_URL: http://api:8000
+      ASR_MODEL: ${ASR_MODEL:-small}
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-4}
+      TRANSLATION_ENGINE: ${TRANSLATION_ENGINE:-argos}
+      ENABLE_PARTIAL_CAPTIONS: ${ENABLE_PARTIAL_CAPTIONS:-0}
+      ARGOS_PACKAGES_DIR: /models/argos/packages
+      ARGOS_DEVICE_TYPE: cpu
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '1'
+    volumes: [offline-models:/models]
+    networks: [ps1]
+    depends_on: [api]
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.lan
+    restart: unless-stopped
+    environment:
+      PS1_LAN_IP: ${PS1_LAN_IP}
+    ports:
+      - "8443:443/tcp"
+      - "8080:8080/tcp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+      - ./deploy/Caddyfile.lan:/etc/caddy/Caddyfile:ro
+    networks: [ps1]
+    depends_on: [api, livekit, auth]
+  benchmark:
+    profiles: [benchmark]
+    build:
+      context: .
+      dockerfile: bench.Dockerfile
+    init: true
+    shm_size: '1gb'
+    environment:
+      BENCH_URL: https://${PS1_LAN_IP:?Start through PS1.bat}:8443
+    volumes:
+      - ./benchmark-fixtures:/app/benchmark-fixtures
+      - ./results:/app/results
+    networks: [ps1]
+    depends_on: [web]
+
+networks:
+  ps1:
+    driver: bridge
+volumes:
+  auth-data:
+  room-data:
+  offline-models:
+  caddy-data:
+  caddy-config:
