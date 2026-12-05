@@ -1,4 +1,4 @@
-## Caption recognition fix (October 28, 2026)
+Built as a team project; originally developed at unwanted-user-rgb/PS1
 
 The LAN worker now defaults to multilingual Whisper `small` (CPU int8), with
 separate model caches (`/models/asr-small`, `/models/asr-base`). A first run downloads
